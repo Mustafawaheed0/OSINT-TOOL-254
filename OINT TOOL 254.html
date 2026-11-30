@@ -1,350 +1,464 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TruthCheck OSINT — Public-Source Claim Verification Tool</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    .step-connector {
-      transition: background-color 0.3s ease;
-    }
-    @keyframes pulseSubtle {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.55; }
-    }
-    .animate-pulse-subtle {
-      animation: pulseSubtle 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TruthCheck OSINT — Public-Source Claim Verification Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--s50:#f8fafc;--s100:#f1f5f9;--s200:#e2e8f0;--s300:#cbd5e1;--s400:#94a3b8;--s500:#64748b;--s600:#475569;--s700:#334155;--s800:#1e293b;--s900:#0f172a;
+--sky:#0ea5e9;--sky6:#0284c7;--sky7:#0369a1;--sky50:#f0f9ff;--sky2:#bae6fd;--em:#059669;--em50:#ecfdf5;--em2:#a7f3d0;--am:#d97706;--am50:#fffbeb;--am2:#fde68a;--ro:#e11d48;--ro50:#fff1f2;--ro2:#fecdd3}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--s50);color:var(--s900);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
+header{background:var(--s900);color:#fff;border-bottom:1px solid var(--s800);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.hin{max-width:1150px;margin:0 auto;padding:20px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:rgba(14,165,233,.2);border:1px solid rgba(56,189,248,.3);display:grid;place-items:center;color:#38bdf8;flex:none}
+.logo svg,.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:1.45rem;margin:0;letter-spacing:-.01em}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pill{font-size:.72rem;font-weight:500;padding:2px 10px;border-radius:99px;background:rgba(14,165,233,.2);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
+.sub{font-size:.85rem;color:var(--s300);margin:2px 0 0}
+.ghost{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;font:500 .85rem 'Inter',sans-serif;background:var(--s800);color:var(--s200);border:1px solid var(--s700);cursor:pointer}
+.ghost:hover{background:var(--s700)}
+.ghost .ic{width:16px;height:16px;color:#fbbf24}
+#drawer{display:none;background:rgba(30,41,59,.95);border-top:1px solid var(--s700)}
+#drawer.open{display:block}
+.dgrid{max-width:1150px;margin:0 auto;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:.78rem}
+.dgrid div{padding:12px;border-radius:12px;background:rgba(15,23,42,.6);border:1px solid rgba(51,65,85,.7);color:var(--s300)}
+.dgrid b{display:block;margin-bottom:4px;font-size:.82rem}
+main{flex:1;max-width:1150px;width:100%;margin:0 auto;padding:26px 18px;display:grid;gap:22px;align-content:start}
+.card{background:#fff;border:1px solid var(--s200);border-radius:16px;padding:22px;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.card.sm{padding:18px}
+h2{font-size:1.1rem;margin:0}
+h3{font-size:1.05rem;margin:0}
+.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--s500);margin:0}
+.muted{color:var(--s500);font-size:.85rem;margin:2px 0 0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.step{padding:12px;border-radius:12px;border:1px solid var(--s200);background:var(--s50);transition:.3s}
+.step b{font-size:.85rem;display:flex;align-items:center;gap:8px}
+.step p{font-size:.75rem;color:var(--s500);margin:4px 0 0}
+.badge{width:24px;height:24px;border-radius:50%;background:var(--s200);color:var(--s700);font-size:.75rem;font-weight:700;display:grid;place-items:center;flex:none}
+.step.active{border-color:var(--sky2);background:var(--sky50)}.step.active .badge{background:var(--sky);color:#fff;animation:pulse 1.6s infinite}
+.step.done{border-color:var(--em2);background:var(--em50)}.step.done .badge{background:var(--em);color:#fff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.tabs{display:inline-flex;background:var(--s100);border:1px solid var(--s200);border-radius:12px;padding:4px;gap:2px}
+.tab{border:0;background:transparent;padding:6px 12px;border-radius:8px;font:500 .82rem 'Inter',sans-serif;color:var(--s600);cursor:pointer}
+.tab.on{background:#fff;color:var(--s900);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.preset{font:500 .75rem 'Inter',sans-serif;padding:6px 12px;border-radius:8px;background:var(--s100);border:1px solid var(--s200);color:var(--s700);cursor:pointer}
+.preset:hover{background:var(--s200)}
+label.l{display:block;font-size:.88rem;font-weight:600;color:var(--s700);margin:0 0 6px}
+textarea,select{width:100%;border-radius:12px;border:1px solid var(--s300);padding:11px 14px;font:.9rem 'Inter',sans-serif;color:var(--s900);background:#fff}
+select{padding:10px 12px}
+textarea:focus,select:focus,input:focus{outline:2px solid var(--sky);border-color:var(--sky)}
+.cfg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:end}
+.cfg label{display:block;font-size:.75rem;font-weight:600;color:var(--s600);margin-bottom:4px}
+.primary{flex:1;display:inline-flex;gap:8px;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--sky6);color:#fff;font:600 .88rem 'Inter',sans-serif;padding:11px 20px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.primary:hover{background:var(--sky7)}.primary:disabled{opacity:.6;cursor:progress}
+.primary .ic{width:16px;height:16px}
+.sec{border-radius:12px;border:1px solid var(--s300);background:#fff;color:var(--s700);font:500 .88rem 'Inter',sans-serif;padding:10px 14px;cursor:pointer}
+.sec:hover{background:var(--s50)}
+#srcs{display:flex;flex-wrap:wrap;gap:8px}
+#srcs label{display:flex;gap:6px;align-items:center;font-size:.78rem;padding:5px 10px;border-radius:8px;background:var(--s100);border:1px solid var(--s200);color:var(--s700);cursor:pointer}
+#srcs label:has(input:checked){background:var(--sky50);border-color:var(--sky2);color:var(--sky7);font-weight:600}
+details{font-size:.85rem}summary{cursor:pointer;color:var(--sky7);font-weight:600}
+input[type=password]{width:100%;border-radius:12px;border:1px solid var(--s300);padding:10px 12px;font:.9rem 'Inter',sans-serif;margin-top:8px}
+#report{display:none;gap:22px;align-content:start}#report.show{display:grid}
+.notice{border-radius:12px;padding:12px 16px;font-size:.82rem;border:1px solid var(--sky2);background:var(--sky50);color:var(--sky7)}
+.notice.warn{border-color:var(--am2);background:var(--am50);color:#92400e}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.vb{display:inline-flex;margin-top:8px;padding:4px 14px;border-radius:99px;font-size:.9rem;font-weight:700;border:1px solid}
+.vb.Supported{background:var(--em50);color:var(--em);border-color:var(--em2)}
+.vb.Unclear{background:var(--am50);color:var(--am);border-color:var(--am2)}
+.vb.Contradicted{background:var(--ro50);color:var(--ro);border-color:var(--ro2)}
+.big{font-size:1.6rem;font-weight:700}
+.track{height:8px;background:var(--s100);border-radius:99px;overflow:hidden;margin-top:12px}
+.track i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--s100);margin-top:10px}
+.bar i{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{padding:16px;border-radius:12px;background:var(--s50);border:1px solid var(--s200)}
+.box.sky{background:rgba(240,249,255,.7);border-color:var(--sky2);margin-top:16px}
+code{display:block;font:.75rem ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--s200);border-radius:8px;padding:6px 10px;color:var(--sky7);margin:8px 0;word-break:break-word}
+.kw{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--s200);color:var(--s700);font-weight:500}
+.lnk{font-size:.75rem;font-weight:600;color:var(--sky7);text-decoration:none}.lnk:hover{text-decoration:underline}
+.mini{padding:6px 12px;border-radius:12px;font:600 .75rem 'Inter',sans-serif;border:1px solid var(--s200);background:var(--s100);color:var(--s700);cursor:pointer}
+.mini.dark{background:var(--s900);color:#fff;border-color:var(--s900)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters .mini.cur{background:var(--sky6);color:#fff;border-color:var(--sky6)}
+.src{display:grid;grid-template-columns:5px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--s100)}
+.rail{border-radius:4px;background:var(--am2)}
+.src.supports .rail{background:var(--em)}.src.contradicts .rail{background:var(--ro)}
+.src a{color:var(--sky7);font-weight:600;font-size:.92rem;word-break:break-word}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.tag{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--s100);color:var(--s600);border:1px solid var(--s200)}
+.tag.st-supports,.tag.t-established,.tag.t-official,.tag.t-factcheck{background:var(--em50);color:var(--em);border-color:var(--em2)}
+.tag.st-contradicts{background:var(--ro50);color:var(--ro);border-color:var(--ro2)}
+.tag.st-unclear{background:var(--am50);color:var(--am);border-color:var(--am2)}
+.note{font-size:.8rem;color:var(--s500)}
+ul.pts{margin:6px 0 0;padding-left:18px;font-size:.85rem;color:var(--s700)}
+#toast{display:none;border-radius:12px;padding:12px 16px;font-size:.88rem;font-weight:500;border:1px solid var(--am2);background:var(--am50);color:#92400e;justify-content:space-between;gap:12px}
+#toast.show{display:flex}#toast button{background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit;font-size:.75rem}
+footer{border-top:1px solid var(--s200);background:#fff;padding:16px 18px;text-align:center;font-size:.78rem;color:var(--s500)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+@media (max-width:820px){.steps{grid-template-columns:1fr 1fr}.metrics,.grid2,.cfg{grid-template-columns:1fr}}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
-
-  <!-- Top Navigation / Branding Header -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div class="flex items-start sm:items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0 text-sky-400">
-          <!-- Magnifying Glass / Shield OSINT SVG Icon -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">TruthCheck OSINT</h1>
-            <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">
-              Stage 1 Prototype
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-            News & Social Media Claim Verification Tool • Student: Mustafa (ID: 25254)
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 self-start sm:self-auto">
-        <button
-          id="toggleGuidelinesBtn"
-          type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
-          aria-expanded="false"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z" />
-          </svg>
-          <span>Responsible Use & OSINT Guidelines</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Collapsible Responsible Use & Ethics Drawer -->
-    <div id="guidelinesDrawer" class="hidden bg-slate-800/95 border-t border-slate-700/80">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-200">
-          <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/70">
-            <p class="font-semibold text-sky-300 mb-1">1. Public Sources Only</p>
-            <p class="text-slate-300 leading-relaxed">
-              Investigates only publicly accessible news and records. Never bypasses paywalls, logins, robots rules, or access controls.
-            </p>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/70">
-            <p class="font-semibold text-emerald-300 mb-1">2. Evidence Over Labels</p>
-            <p class="text-slate-300 leading-relaxed">
-              Does not declare people or organizations "truthful" or "dishonest." Presents transparent source evidence for your inspection.
-            </p>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/70">
-            <p class="font-semibold text-amber-300 mb-1">3. Disagreement Shown</p>
-            <p class="text-slate-300 leading-relaxed">
-              Conflicting or unclear findings are displayed openly rather than hidden, supporting independent OSINT source triangulation.
-            </p>
-          </div>
-          <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/70">
-            <p class="font-semibold text-rose-300 mb-1">4. Prototype Limitations</p>
-            <p class="text-slate-300 leading-relaxed">
-              Avoids collecting personal data and is not a definitive fact-checking authority. Always inspect primary links directly.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-
-    <!-- Toast / Inline Notification Banner -->
-    <div id="toastBanner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-sm">
-      <span id="toastMessage"></span>
-      <button type="button" id="closeToastBtn" class="text-xs underline opacity-80 hover:opacity-100">Dismiss</button>
-    </div>
-
-    <!-- Verification Flowchart Progress Bar -->
-    <section aria-label="OSINT Verification Pipeline" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">OSINT Verification Workflow</h2>
-        <span id="pipelineStatusLabel" class="text-xs font-medium text-slate-500">Ready for input</span>
-      </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div id="step1Card" class="p-3 rounded-xl border border-slate-200 bg-slate-50 transition">
-          <div class="flex items-center gap-2">
-            <span id="step1Badge" class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">1</span>
-            <span class="text-xs sm:text-sm font-semibold text-slate-800">Input Parsing</span>
-          </div>
-          <p class="text-xs text-slate-500 mt-1">Claim, post, or public URL</p>
-        </div>
-        <div id="step2Card" class="p-3 rounded-xl border border-slate-200 bg-slate-50 transition">
-          <div class="flex items-center gap-2">
-            <span id="step2Badge" class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">2</span>
-            <span class="text-xs sm:text-sm font-semibold text-slate-800">Extract Key Claims</span>
-          </div>
-          <p class="text-xs text-slate-500 mt-1">Core statement & keywords</p>
-        </div>
-        <div id="step3Card" class="p-3 rounded-xl border border-slate-200 bg-slate-50 transition">
-          <div class="flex items-center gap-2">
-            <span id="step3Badge" class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">3</span>
-            <span class="text-xs sm:text-sm font-semibold text-slate-800">Search & Compare</span>
-          </div>
-          <p class="text-xs text-slate-500 mt-1">Cross-check public sources</p>
-        </div>
-        <div id="step4Card" class="p-3 rounded-xl border border-slate-200 bg-slate-50 transition">
-          <div class="flex items-center gap-2">
-            <span id="step4Badge" class="w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">4</span>
-            <span class="text-xs sm:text-sm font-semibold text-slate-800">Assess Evidence</span>
-          </div>
-          <p class="text-xs text-slate-500 mt-1">Supported / Unclear / Contradicted</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Input & Controls Card -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">1. Submit Claim, Post, or Article URL</h2>
-          <p class="text-xs sm:text-sm text-slate-500">Select an input format below or load a sample scenario to test OSINT source triangulation.</p>
-        </div>
-
-        <!-- Input Mode Tabs -->
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start" role="tablist">
-          <button type="button" data-mode="Written Claim" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition">
-            Written Claim
-          </button>
-          <button type="button" data-mode="Social-Media Post" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
-            Social-Media Post
-          </button>
-          <button type="button" data-mode="News Article URL" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
-            News Article URL
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Sample Preset Buttons -->
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold text-slate-500 mr-1">Quick Examples:</span>
-        <button type="button" data-preset="proposalLaw" class="preset-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition">
-          "New law passed yesterday..." (Proposal Example)
-        </button>
-        <button type="button" data-preset="socialRumor" class="preset-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition">
-          Viral Social Post Rumor
-        </button>
-        <button type="button" data-preset="supportedFact" class="preset-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition">
-          Corroborated Public Policy Announcement
-        </button>
-        <button type="button" data-preset="articleUrl" class="preset-btn text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium border border-slate-200 transition">
-          Public News Article URL
-        </button>
-      </div>
-
-      <!-- Textarea Input -->
+<body>
+<header>
+  <div class="hin">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg></div>
       <div>
-        <label for="claimInput" id="claimInputLabel" class="block text-sm font-semibold text-slate-700 mb-1.5">
-          Enter Written Claim
-        </label>
-        <textarea
-          id="claimInput"
-          rows="3"
-          class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"
-          placeholder="Paste a factual claim, social-media post text, or public article URL..."
-        >A new law was passed yesterday banning public access to the central coastal reserve.</textarea>
+        <div class="row"><h1>TruthCheck OSINT</h1><span class="pill">Stage 1 Prototype</span></div>
+        <p class="sub">News &amp; Social Media Claim Verification Tool • Student: Mustafa (ID: 25254)</p>
       </div>
+    </div>
+    <button class="ghost" id="gBtn" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z"/></svg><span>Responsible Use &amp; OSINT Guidelines</span></button>
+  </div>
+  <div id="drawer"><div class="dgrid">
+    <div><b style="color:#7dd3fc">1. Public Sources Only</b>Uses only publicly accessible news and records. Never bypasses paywalls, logins, robots rules or access controls.</div>
+    <div><b style="color:#6ee7b7">2. Evidence Over Labels</b>Does not call people or organizations "truthful" or "dishonest". It shows source evidence for you to inspect.</div>
+    <div><b style="color:#fcd34d">3. Disagreement Shown</b>Conflicting or unclear findings are displayed openly, supporting independent source triangulation.</div>
+    <div><b style="color:#fda4af">4. Prototype Limitations</b>Avoids personal data and is not a fact-checking authority. Always open the primary links yourself.</div>
+  </div></div>
+</header>
 
-      <!-- Configuration Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1 items-end">
-        <div>
-          <label for="dataSourceMode" class="block text-xs font-semibold text-slate-600 mb-1">
-            Public Evidence Source Mode
-          </label>
-          <select
-            id="dataSourceMode"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          >
-            <option value="live">Live Public News API (GDELT 2.0 + Smart Fallback)</option>
-            <option value="sample">Built-in Sample Dataset (Offline Demo Mode)</option>
-          </select>
-        </div>
+<main>
+  <div id="toast" role="alert"><span id="toastMsg"></span><button type="button" id="toastX">Dismiss</button></div>
 
-        <div>
-          <label for="maxSourcesSelect" class="block text-xs font-semibold text-slate-600 mb-1">
-            Max Public Sources to Compare
-          </label>
-          <select
-            id="maxSourcesSelect"
-            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
-          >
-            <option value="4">4 Sources</option>
-            <option value="6" selected>6 Sources</option>
-            <option value="8">8 Sources</option>
-            <option value="10">10 Sources</option>
-          </select>
-        </div>
+  <section class="card sm" aria-label="OSINT Verification Pipeline">
+    <div class="between"><h2 class="eyebrow">OSINT Verification Workflow</h2><span id="pipeLabel" class="note" style="font-weight:500">Ready for input</span></div>
+    <div class="steps">
+      <div class="step" id="step1"><b><span class="badge" id="badge1">1</span>Input Parsing</b><p>Claim, post or public URL</p></div>
+      <div class="step" id="step2"><b><span class="badge" id="badge2">2</span>Extract Key Claims</b><p>Core statement &amp; keywords</p></div>
+      <div class="step" id="step3"><b><span class="badge" id="badge3">3</span>Search &amp; Compare</b><p>Cross-check public sources</p></div>
+      <div class="step" id="step4"><b><span class="badge" id="badge4">4</span>Assess Evidence</b><p>Supported / Unclear / Contradicted</p></div>
+    </div>
+  </section>
 
-        <div class="flex gap-2">
-          <button
-            id="verifyBtn"
-            type="button"
-            class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-semibold text-sm px-5 py-2.5 shadow-sm transition cursor-pointer"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Run OSINT Check</span>
-          </button>
-          <button
-            id="clearBtn"
-            type="button"
-            class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm px-3.5 py-2.5 transition"
-            title="Clear input and report"
-          >
-            Clear
-          </button>
-        </div>
+  <section class="card" style="display:grid;gap:18px">
+    <div class="between">
+      <div><h2>1. Submit Claim, Post, or Article URL</h2><p class="muted">Pick an input format or load an example to test source triangulation.</p></div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab on" data-mode="claim">Written Claim</button>
+        <button type="button" class="tab" data-mode="post">Social-Media Post</button>
+        <button type="button" class="tab" data-mode="url">News Article URL</button>
       </div>
-    </section>
-
-    <!-- Results / Evidence Report Section -->
-    <section id="reportSection" class="hidden space-y-6">
-
-      <!-- Source Retrieval Mode Banner -->
-      <div id="retrievalNotice" class="rounded-xl px-4 py-3 text-xs sm:text-sm border flex items-start gap-2.5"></div>
-
-      <!-- Top Assessment Metrics Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Assessment Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Evidence Assessment</p>
-          <div class="mt-2 flex items-center gap-2.5">
-            <span id="verdictBadge" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold border">
-              Unclear
-            </span>
-          </div>
-          <p class="text-xs text-slate-500 mt-2">Based strictly on retrieved public sources.</p>
-        </div>
-
-        <!-- Confidence Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Confidence Indicator</p>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span id="confidenceValue" class="text-2xl font-bold text-slate-900">Low</span>
-            <span id="stanceBreakdownText" class="text-xs text-slate-500"></span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
-            <div id="confidenceBar" class="h-2 rounded-full bg-amber-500 transition-all duration-500" style="width: 35%"></div>
-          </div>
-        </div>
-
-        <!-- Sources Count Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sources Inspected</p>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span id="sourcesCountValue" class="text-2xl font-bold text-slate-900">0</span>
-            <span class="text-xs text-slate-500">independent public records</span>
-          </div>
-          <p id="timestampText" class="text-xs text-slate-400 mt-2"></p>
-        </div>
+    </div>
+    <div class="row"><span class="note" style="font-weight:600">Quick Examples:</span>
+      <button type="button" class="preset" data-p="0">"New law passed yesterday..." (Proposal example)</button>
+      <button type="button" class="preset" data-p="1">Football claim</button>
+      <button type="button" class="preset" data-p="2">Viral social post rumor</button>
+      <button type="button" class="preset" data-p="3">Well-documented fact</button>
+    </div>
+    <div>
+      <label class="l" for="input" id="inLabel">Enter Written Claim</label>
+      <textarea id="input" rows="3" placeholder="Paste a factual claim, social-media post text, or public article URL..."></textarea>
+    </div>
+    <div>
+      <p class="eyebrow" style="margin-bottom:8px">Public sources to search</p>
+      <div id="srcs" role="group" aria-label="Sources to search"></div>
+      <details style="margin-top:12px"><summary>Add a Google Fact Check API key (optional)</summary>
+        <input type="password" id="fcKey" placeholder="API key (stays in this page, sent only to Google)" autocomplete="off"></details>
+    </div>
+    <div class="cfg">
+      <div><label for="mode">Public Evidence Source Mode</label>
+        <select id="mode"><option value="live">Live public APIs (multi-source + smart fallback)</option><option value="demo">Built-in sample dataset (offline demo mode)</option></select></div>
+      <div><label for="max">Max Public Sources to Compare</label>
+        <select id="max"><option value="8">8 Sources</option><option value="12" selected>12 Sources</option><option value="20">20 Sources</option><option value="40">40 Sources</option></select></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <button class="primary" id="go" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Run OSINT Check</span></button>
+        <button class="sec" id="clear" type="button" title="Clear input and report">Clear</button>
       </div>
+    </div>
+  </section>
 
-      <!-- Extracted Claim & Rationale Card -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
-          <h3 class="text-base sm:text-lg font-bold text-slate-900">2. Claim Extraction & Transparency Summary</h3>
-          <div class="flex flex-wrap gap-2">
-            <button
-              id="copySummaryBtn"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              <span>Copy Summary</span>
-            </button>
-            <button
-              id="downloadJsonBtn"
-              type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              <span>Download JSON Report</span>
-            </button>
-          </div>
-        </div>
+  <section id="report">
+    <div id="notice" class="notice"></div>
+    <div class="metrics">
+      <div class="card sm"><p class="eyebrow">Evidence Assessment</p><span id="vb" class="vb Unclear">Unclear</span><p class="muted" style="margin-top:8px;font-size:.75rem">Based strictly on retrieved public sources.</p></div>
+      <div class="card sm"><p class="eyebrow">Confidence Indicator</p>
+        <div class="row" style="align-items:baseline;margin-top:6px"><span class="big" id="conf">Low</span><span class="note" id="stance"></span></div>
+        <div class="track"><i id="confBar" style="width:35%;background:var(--am)"></i></div></div>
+      <div class="card sm"><p class="eyebrow">Sources Inspected</p>
+        <div class="row" style="align-items:baseline;margin-top:6px"><span class="big" id="count">0</span><span class="note">public records</span></div>
+        <div class="bar" id="bal"></div><p class="note" id="stamp" style="margin:8px 0 0;font-size:.72rem"></p></div>
+    </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Extracted Main Factual Claim</p>
-            <p id="extractedClaimText" class="text-sm font-medium text-slate-900 leading-relaxed"></p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Generated Specific Search Query & Source Link</p>
-              <a
-                id="searchResourceLink"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-800 hover:underline shrink-0"
-              >
-                <span>Open Search Resource</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
-            </div>
-            <code id="searchQueryText" class="block text-xs font-mono bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-sky-800"></code>
-            <p id="searchResourceUrlText" class="text-[11px] font-mono text-slate-500 truncate"></p>
-            <div id="keywordsContainer" class="flex flex-wrap gap-1.5 pt-0.5"></div>
-          </div>
-        </div>
+    <div class="card" style="display:grid;gap:16px">
+      <div class="between" style="border-bottom:1px solid var(--s100);padding-bottom:14px">
+        <h3>2. Claim Extraction &amp; Transparency Summary</h3>
+        <div class="row"><button class="mini" id="copy" type="button">Copy Summary</button><button class="mini dark" id="dl" type="button">Download JSON Report</button></div>
+      </div>
+      <div class="grid2">
+        <div class="box"><p class="eyebrow" style="margin-bottom:4px">Extracted Main Factual Claim</p><p id="claimTxt" style="margin:0;font-weight:500;font-size:.9rem"></p><p id="claimNote" class="note"></p></div>
+        <div class="box"><div class="between"><p class="eyebrow">Generated Search Query</p><a id="srLink" class="lnk" href="#" target="_blank" rel="noopener noreferrer">Open search resource</a></div>
+          <code id="qTxt"></code><div class="row" id="kws" style="gap:6px"></div></div>
+      </div>
+      <div class="box sky" style="margin:0"><p class="eyebrow" style="color:var(--sky7);margin-bottom:6px">How this assessment was reached</p><ul class="pts" id="why"></ul></div>
+    </div>
 
-        <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200/80">
-          <p class="text-xs font-semibold uppercase tracking-wider
+    <div class="card">
+      <div class="between" style="margin-bottom:8px"><h3>3. Public Source Evidence</h3>
+        <div class="filters"><button class="mini cur" data-f="all">All</button><button class="mini" data-f="supports">Supports</button><button class="mini" data-f="contradicts">Contradicts</button><button class="mini" data-f="unclear">Unclear</button></div></div>
+      <div id="list"></div>
+    </div>
+  </section>
+</main>
+<footer>TruthCheck OSINT is a first-stage research aid, not a fact-checking authority. It uses only public information and can be wrong when sources are incomplete, outdated, biased or in conflict. Verify the linked sources yourself.</footer>
+
+<script>
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const STOP = new Set("a an the and or but if of to in on at for with by from as is are was were be been being it its this that these those has have had do does did will would can could should may might not no yes about into over after before than then so such just also he she they we you i his her their our your said says new yesterday today last night".split(" "));
+const NEG = /\b(false|fake|hoax|debunk\w*|misleading|no evidence|denies|denied|untrue|fabricated|myth|not true|incorrect|satire|doctored)\b/i;
+
+/* ---------- Source credibility (simple domain heuristic) ---------- */
+const ESTABLISHED = ["reuters.com","apnews.com","bbc.com","bbc.co.uk","theguardian.com","nytimes.com","washingtonpost.com","aljazeera.com","cnn.com","bloomberg.com","france24.com","dw.com","npr.org","espn.com","skysports.com","wsj.com","ft.com","economist.com","thenationalnews.com","arabnews.com","gulfnews.com","timesofisrael.com","theathletic.com"];
+const REFERENCE = ["wikipedia.org","wikinews.org","wikidata.org","thesportsdb.com","doi.org"];
+function tierOf(it) {
+  if (it.kind === "factcheck") return { k: "factcheck", t: "Fact-checker" };
+  let h = ""; try { h = new URL(it.url).hostname.replace(/^www\./, ""); } catch (e) {}
+  const m = list => list.some(d => h === d || h.endsWith("." + d));
+  if (/(^|\.)gov(\.[a-z]{2})?$|\.edu(\.[a-z]{2})?$|\.ac\.[a-z]{2}$|\.int$|\.mil$|(^|\.)(un|who|fifa|uefa)\.org$/.test(h)) return { k: "official", t: "Official or academic" };
+  if (m(ESTABLISHED)) return { k: "established", t: "Established outlet" };
+  if (m(REFERENCE)) return { k: "reference", t: "Reference database" };
+  return { k: "unrated", t: "Unrated source" };
+}
+
+/* ---------- Step 1: input handling and claim extraction ---------- */
+function prepare(raw) {
+  let text = raw.trim(), note = "";
+  if (/^https?:\/\/\S+$/i.test(text)) {
+    try {
+      const u = new URL(text);
+      const slug = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() || "").replace(/\.\w{2,5}$/, "").replace(/[-_+]+/g, " ").replace(/\b\d{4,}\b/g, "").trim();
+      note = "A browser cannot read other websites' pages, so the claim was built from the words in the link. Paste the article text for better results.";
+      text = slug || u.hostname;
+    } catch (e) {}
+  }
+  return { claim: (text.split(/[.!?]+\s+/)[0] || text).slice(0, 300), full: text, note };
+}
+function keywords(text, max = 8) {
+  const tokens = text.replace(/https?:\/\/\S+/g, " ").match(/[\p{L}\p{N}'-]+/gu) || [];
+  const score = new Map();
+  tokens.forEach((t, i) => {
+    const low = t.toLowerCase();
+    if (low.length < 3 || STOP.has(low)) return;
+    let s = 1; if (/^\p{Lu}/u.test(t) && i > 0) s += 2; if (/\d/.test(t)) s += 1;
+    score.set(low, Math.max(score.get(low) || 0, s));
+  });
+  return [...score.entries()].sort((a, b) => b[1] - a[1] || b[0].length - a[0].length).slice(0, max).map(e => e[0]);
+}
+
+/* ---------- Step 2: retrieve public sources ---------- */
+async function getJSON(url) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(url, { signal: ctl.signal }), txt = await res.text();
+    try { return JSON.parse(txt); } catch (e) { throw new Error(txt.slice(0, 100) || ("HTTP " + res.status)); }
+  } finally { clearTimeout(timer); }
+}
+async function searchWiki(host, label, kind, kw) {
+  const d = await getJSON(`https://${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(kw.join(" "))}&srlimit=6&srprop=snippet|timestamp&format=json&origin=*`);
+  return (d.query?.search || []).map(r => ({ kind, title: r.title, publisher: label, snippet: r.snippet.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"'), url: `https://${host}/?curid=${r.pageid}`, date: (r.timestamp || "").slice(0, 10) }));
+}
+async function searchNews(kw) {
+  const d = await getJSON(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(kw.slice(0, 6).join(" ") + " sourcelang:english")}&mode=artlist&maxrecords=15&format=json&sort=datedesc`);
+  return (d.articles || []).map(a => ({ kind: "news", title: a.title, publisher: a.domain, snippet: "", url: a.url, date: a.seendate ? `${a.seendate.slice(0,4)}-${a.seendate.slice(4,6)}-${a.seendate.slice(6,8)}` : "" }));
+}
+async function searchWikidata(kw) {
+  const rs = await Promise.all(kw.slice(0, 3).map(k => getJSON(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(k)}&language=en&limit=3&format=json&origin=*`).catch(() => ({}))));
+  return rs.flatMap(d => (d.search || []).map(e => ({ kind: "database", title: e.label, publisher: "Wikidata", snippet: e.description || "", url: e.concepturi || ("https://www.wikidata.org/wiki/" + e.id), date: "" })));
+}
+async function searchSports(kw) {
+  const base = "https://www.thesportsdb.com/api/v1/json/3/";
+  const calls = kw.slice(0, 3).flatMap(k => [
+    getJSON(base + "searchteams.php?t=" + encodeURIComponent(k)).then(d => (d.teams || []).slice(0, 3).map(t => ({ kind: "sports", title: `${t.strTeam} (${t.strSport || "sport"}, ${t.strLeague || t.strCountry || ""})`, publisher: "TheSportsDB", snippet: (t.strDescriptionEN || "").slice(0, 300), url: "https://www.thesportsdb.com/team/" + t.idTeam, date: t.intFormedYear ? "formed " + t.intFormedYear : "" }))).catch(() => []),
+    getJSON(base + "searchplayers.php?p=" + encodeURIComponent(k)).then(d => (d.player || []).slice(0, 3).map(t => ({ kind: "sports", title: `${t.strPlayer} (${t.strTeam || "no team listed"}, ${t.strSport || "sport"})`, publisher: "TheSportsDB", snippet: (t.strDescriptionEN || "").slice(0, 300), url: "https://www.thesportsdb.com/player/" + t.idPlayer, date: "" }))).catch(() => [])
+  ]);
+  return (await Promise.all(calls)).flat();
+}
+async function searchHN(kw) {
+  const d = await getJSON(`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(kw.join(" "))}&tags=story&hitsPerPage=8`);
+  return (d.hits || []).filter(h => h.title).map(h => { let pub = "Hacker News"; try { if (h.url) pub = new URL(h.url).hostname.replace(/^www\./, ""); } catch (e) {} return { kind: "forum", title: h.title, publisher: pub, snippet: "", url: h.url || ("https://news.ycombinator.com/item?id=" + h.objectID), date: (h.created_at || "").slice(0, 10) }; });
+}
+async function searchScholar(kw) {
+  const d = await getJSON(`https://api.crossref.org/works?query=${encodeURIComponent(kw.join(" "))}&rows=6&select=title,URL,issued,publisher,container-title`);
+  return (d.message?.items || []).filter(i => i.title?.[0]).map(i => ({ kind: "scholarly", title: i.title[0], publisher: i["container-title"]?.[0] || i.publisher || "Crossref", snippet: "", url: i.URL, date: (i.issued?.["date-parts"]?.[0] || []).join("-") }));
+}
+async function searchFactChecks(claim, key) {
+  const d = await getJSON(`https://factchecktools.googleapis.com/v1alpha1/claims:search?query=${encodeURIComponent(claim)}&pageSize=8&key=${encodeURIComponent(key)}`);
+  const out = [];
+  (d.claims || []).forEach(c => (c.claimReview || []).forEach(r => out.push({ kind: "factcheck", title: r.title || c.text, publisher: r.publisher?.name || r.publisher?.site || "Fact-checker", snippet: c.text || "", rating: r.textualRating || "", url: r.url, date: (r.reviewDate || "").slice(0, 10) })));
+  return out;
+}
+const SOURCES = [
+  { id: "news", label: "News (GDELT)", on: true, fn: kw => searchNews(kw) },
+  { id: "wiki", label: "Wikipedia", on: true, fn: kw => searchWiki("en.wikipedia.org", "Wikipedia", "reference", kw) },
+  { id: "wikinews", label: "Wikinews", on: true, fn: kw => searchWiki("en.wikinews.org", "Wikinews", "news", kw) },
+  { id: "wikidata", label: "Wikidata", on: true, fn: kw => searchWikidata(kw) },
+  { id: "sports", label: "Sports (TheSportsDB)", on: true, fn: kw => searchSports(kw) },
+  { id: "hn", label: "Tech news (Hacker News)", on: true, fn: kw => searchHN(kw) },
+  { id: "scholar", label: "Scholarly (Crossref)", on: true, fn: kw => searchScholar(kw) },
+  { id: "fc", label: "Fact-checks (needs key)", on: false, needsKey: true, fn: (kw, p, key) => searchFactChecks(p.claim, key) }
+];
+$("srcs").innerHTML = SOURCES.map(s => `<label><input type="checkbox" id="src-${s.id}" ${s.on ? "checked" : ""}> ${s.label}</label>`).join("");
+
+/* ---------- Step 3: compare and assess ---------- */
+function judge(src, kw) {
+  const hay = (src.title + " " + src.snippet).toLowerCase();
+  const hits = kw.filter(k => hay.includes(k)).length, ratio = kw.length ? hits / kw.length : 0;
+  const base = { ...src, ratio, tier: tierOf(src) };
+  if (src.kind === "factcheck") {
+    const r = src.rating.toLowerCase();
+    if (/false|fake|incorrect|misleading|pants|hoax|wrong/.test(r)) return { ...base, stance: "contradicts", note: `Fact-checker rating: "${src.rating}".` };
+    if (/\b(true|correct|accurate)\b/.test(r) && !/partly|half|mostly false/.test(r)) return { ...base, stance: "supports", note: `Fact-checker rating: "${src.rating}".` };
+    return { ...base, stance: "unclear", note: `Fact-checker rating: "${src.rating || "none given"}".` };
+  }
+  if (ratio < 0.4) return { ...base, stance: "unclear", note: `Only ${hits} of ${kw.length} search terms appear in the title or snippet, so it does not clearly address the claim.` };
+  if (NEG.test(hay)) return { ...base, stance: "contradicts", note: `Matches ${hits} of ${kw.length} terms and contains disputing wording ("${(hay.match(NEG) || [""])[0]}").` };
+  return { ...base, stance: "supports", note: `Matches ${hits} of ${kw.length} terms. This shows the topic is covered. Open the link to confirm the details.` };
+}
+function assess(items) {
+  const pubs = s => new Set(items.filter(i => i.stance === s).map(i => i.publisher));
+  const sup = pubs("supports").size, con = pubs("contradicts").size;
+  const fcCon = items.some(i => i.kind === "factcheck" && i.stance === "contradicts");
+  const fcSup = items.some(i => i.kind === "factcheck" && i.stance === "supports");
+  let verdict = "Unclear";
+  if ((con >= 2 || fcCon) && con >= sup) verdict = "Contradicted";
+  else if ((sup >= 2 && con === 0) || (fcSup && con === 0)) verdict = "Supported";
+  const relevant = sup + con;
+  let level = 1;
+  if (verdict !== "Unclear" && (fcCon || fcSup || relevant >= 5)) level = 3;
+  else if (relevant >= 3) level = 2;
+  const rated = items.some(i => i.stance !== "unclear" && ["established", "official", "factcheck"].includes(i.tier.k));
+  let cap = "";
+  if (!rated && level > 1) { level = 1; cap = "Confidence is capped at Low because no established outlet, official source or fact-checker backs this result."; }
+  return { verdict, level, conf: ["", "Low", "Medium", "High"][level], sup, con, cap, rated };
+}
+
+
+/* ---------- Interface ---------- */
+const SAMPLE = [
+  ["Fact check: claim of law banning public access to the central coastal reserve is false","factcheck.example.org","2026-11-02"],
+  ["Ministry says central coastal reserve remains open to the public","environment.gov.example","2026-11-01"],
+  ["Social posts claim new law bans public access to coastal reserve","socialwatch.example.com","2026-11-02"],
+  ["Parliament debates new protection rules for the coastal reserve","dailynews.example.net","2026-10-28"],
+  ["Council publishes visiting hours for the central coastal reserve","council.example.org","2026-10-20"],
+  ["Weather service issues storm warning for the coast","weather.example.org","2026-11-02"]
+].map((r, i) => ({ kind: "demo", title: r[0], publisher: r[1], snippet: "", url: "https://example.org/demo/" + (i + 1), date: r[2] }));
+const PRESETS = [
+  ["claim", "A new law was passed yesterday banning public access to the central coastal reserve."],
+  ["claim", "Lionel Messi scored two goals for Inter Miami last night."],
+  ["post", "BREAKING: Government secretly bans all social media apps starting tomorrow. Share before they delete this!"],
+  ["claim", "The 2022 FIFA World Cup was held in Qatar."]
+];
+const MODES = { claim: ["Enter Written Claim", "Paste a factual claim..."], post: ["Paste Social-Media Post Text", "Paste the text of the post..."], url: ["Enter Public News Article URL", "https://..."] };
+const delay = ms => new Promise(r => setTimeout(r, ms));
+let last = null;
+
+function toast(msg) { $("toastMsg").textContent = msg; $("toast").classList.add("show"); }
+$("toastX").onclick = () => $("toast").classList.remove("show");
+$("gBtn").onclick = () => { const o = $("drawer").classList.toggle("open"); $("gBtn").setAttribute("aria-expanded", o); };
+function setMode(m) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.mode === m));
+  $("inLabel").textContent = MODES[m][0]; $("input").placeholder = MODES[m][1];
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => setMode(t.dataset.mode));
+document.querySelectorAll(".preset").forEach(b => b.onclick = () => { const [m, t] = PRESETS[+b.dataset.p]; setMode(m); $("input").value = t; });
+const LABELS = ["Ready for input", "Parsing input...", "Extracting key claims...", "Searching and comparing public sources...", "Assessing evidence...", "Assessment complete"];
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) { $("step" + i).className = "step " + (i < n ? "done" : i === n ? "active" : ""); $("badge" + i).textContent = i < n ? "✓" : i; }
+  $("pipeLabel").textContent = LABELS[n];
+}
+
+function render(p, kw, items, res, errors, queried, notice, warn) {
+  const order = { contradicts: 0, supports: 1, unclear: 2 };
+  items.sort((a, b) => order[a.stance] - order[b.stance] || b.ratio - a.ratio);
+  const n = s => items.filter(i => i.stance === s).length, tot = items.length || 1;
+  $("report").classList.add("show");
+  $("notice").className = "notice" + (warn ? " warn" : ""); $("notice").textContent = notice;
+  $("vb").className = "vb " + res.verdict; $("vb").textContent = res.verdict;
+  $("conf").textContent = res.conf;
+  $("confBar").style.width = ["", "35%", "65%", "92%"][res.level]; $("confBar").style.background = ["", "var(--am)", "var(--sky)", "var(--em)"][res.level];
+  $("stance").textContent = `${n("supports")} support • ${n("contradicts")} contradict • ${n("unclear")} unclear`;
+  $("count").textContent = items.length;
+  $("bal").innerHTML = `<i style="width:${n("supports")/tot*100}%;background:var(--em)"></i><i style="width:${n("contradicts")/tot*100}%;background:var(--ro)"></i><i style="width:${n("unclear")/tot*100}%;background:var(--am2)"></i>`;
+  $("stamp").textContent = "Checked " + new Date().toLocaleString();
+  $("claimTxt").textContent = p.claim; $("claimNote").textContent = p.note;
+  $("qTxt").textContent = kw.join(" ");
+  $("srLink").href = "https://news.google.com/search?q=" + encodeURIComponent(kw.join(" "));
+  $("kws").innerHTML = kw.map(k => `<span class="kw">${esc(k)}</span>`).join("");
+  const why = [];
+  if (res.sup) why.push(`${res.sup} independent publisher(s) cover the claim's key terms without disputing them.`);
+  if (res.con) why.push(`${res.con} publisher(s) use wording that disputes or debunks the claim.`);
+  if (res.sup && res.con) why.push("Sources disagree. Read both sides below.");
+  if (!res.sup && !res.con) why.push("No source clearly addressed the claim, so the evidence is not enough either way.");
+  if (res.cap) why.push(res.cap);
+  why.push(`A source matches when its title or snippet holds at least 40% of the search terms. Disputing words such as "false", "hoax" or "debunked" mark it as contradicting.`);
+  why.push("Supported needs 2+ different publishers and no contradiction. Contradicted needs 2+ disputing publishers or a fact-checker rating. Everything else is Unclear.");
+  why.push("Source labels come from a simple domain list. They rate the website, not the article. The tool reads titles and snippets only.");
+  if (errors.length) why.push("Sources that did not respond: " + errors.join("; ") + ".");
+  $("why").innerHTML = why.map(x => `<li>${esc(x)}</li>`).join("");
+  $("list").innerHTML = items.length ? items.map(i => `
+    <div class="src ${i.stance}" data-s="${i.stance}"><div class="rail"></div><div>
+      <a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>
+      <div class="tags"><span class="tag st-${i.stance}">${i.stance}</span><span class="tag t-${i.tier.k}">${esc(i.tier.t)}</span><span class="tag">${esc(i.publisher)}</span><span class="tag">${esc(i.date || "no date")}</span><span class="tag">${esc(i.kind)}</span></div>
+      <div class="note">${esc(i.note)}</div></div></div>`).join("") : '<p class="note">No sources came back. Try a more specific claim or enable more sources.</p>';
+  document.querySelectorAll(".filters .mini").forEach(b => { b.classList.toggle("cur", b.dataset.f === "all"); });
+  last = { checkedAt: new Date().toISOString(), claim: p.claim, keywords: kw, verdict: res.verdict, confidence: res.conf, demo: !!warn, sources: items.map(({ ratio, ...r }) => r) };
+}
+document.querySelectorAll(".filters .mini").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".filters .mini").forEach(x => x.classList.toggle("cur", x === b));
+  document.querySelectorAll("#list .src").forEach(r => r.style.display = (b.dataset.f === "all" || r.dataset.s === b.dataset.f) ? "" : "none");
+});
+$("dl").onclick = () => { if (!last) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(last, null, 2)], { type: "application/json" })); a.download = "truthcheck-report.json"; a.click(); };
+$("copy").onclick = async () => {
+  if (!last) return;
+  const t = `TruthCheck OSINT summary\nClaim: ${last.claim}\nAssessment: ${last.verdict} (confidence ${last.confidence})${last.demo ? " [DEMO DATA]" : ""}\nSources:\n` + last.sources.slice(0, 8).map(s => `- ${s.title} (${s.publisher}) ${s.url}`).join("\n");
+  try { await navigator.clipboard.writeText(t); toast("Summary copied to clipboard."); } catch (e) { toast("Could not copy automatically. Select the text manually."); }
+};
+
+async function run() {
+  if ($("input").value.trim().length < 8) { toast("Enter a claim, post text or link first."); return; }
+  const live = $("mode").value === "live";
+  const chosen = SOURCES.filter(x => $("src-" + x.id).checked), key = $("fcKey").value.trim();
+  if (live && !chosen.length) { toast("Select at least one public source."); return; }
+  if (live && chosen.some(x => x.needsKey) && !key) { toast("Add a Google Fact Check API key or untick the fact-check source."); return; }
+  $("toast").classList.remove("show"); $("go").disabled = true;
+  setStep(1); await delay(250);
+  const p = prepare($("input").value); setStep(2); await delay(250);
+  const kw = keywords(p.full);
+  if (!kw.length) { toast("No searchable words found in that text."); setStep(0); $("go").disabled = false; return; }
+  setStep(3);
+  let all = [], errors = [], notice, warn = false;
+  if (live) {
+    const settled = await Promise.allSettled(chosen.map(x => x.fn(kw, p, key)));
+    settled.forEach((r, i) => r.status === "fulfilled" ? all.push(...r.value) : errors.push(`${chosen[i].label} (${r.reason.message || "error"})`));
+    if (errors.length === chosen.length) {
+      all = SAMPLE; warn = true;
+      notice = "Live public sources could not be reached, so the built-in demo dataset is shown instead. These are NOT real sources. Open this file in a normal browser tab with internet access for live results.";
+    } else notice = `Live retrieval from ${chosen.length - errors.length} of ${chosen.length} public sources.` + (errors.length ? " Some sources did not respond." : "");
+  } else { all = SAMPLE; warn = true; notice = "Offline demo mode: the sources below are built-in sample records, not real articles."; }
+  setStep(4); await delay(250);
+  const seen = new Set();
+  let items = all.filter(x => x.url && !seen.has(x.url) && seen.add(x.url)).map(x => judge(x, kw));
+  items.sort((a, b) => b.ratio - a.ratio); items = items.slice(0, +$("max").value);
+  render(p, kw, items, assess(items), errors, chosen.length, notice, warn);
+  setStep(5); $("go").disabled = false;
+  $("report").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("go").onclick = () => run().catch(e => { toast("Error: " + e.message); $("go").disabled = false; setStep(0); });
+$("clear").onclick = () => { $("input").value = ""; $("report").classList.remove("show"); $("toast").classList.remove("show"); setStep(0); };
+window.addEventListener("error", e => toast("Script error: " + e.message));
+$("input").value = PRESETS[0][1];
+</script>
+</body>
+</html>
